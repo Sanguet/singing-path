@@ -56,6 +56,7 @@ describe('views', () => {
     expect(await screen.findByRole('heading', { name: 'Línea de base' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Empezar la toma' })).toBeInTheDocument()
     expect(screen.getByText(/uno, dos, tres, cuatro/i)).toBeInTheDocument()
+    expect(screen.getByText(/no suena, para que el micrófono no la grabe/i)).toBeInTheDocument()
     expect(screen.queryByText(/Indicador de tono/)).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Grabar' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Detener' })).not.toBeInTheDocument()

@@ -100,6 +100,53 @@ test('range view offers live pitch capture and the bounded note list', async ({ 
   await expect(page.getByRole('button', { name: 'No pude medir el rango' })).toBeVisible()
 })
 
+test('baseline recording keeps the melody visible and does not play the model', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = AudioContext.prototype.createOscillator
+    ;(window as Window & { __oscillatorStarts?: number }).__oscillatorStarts = 0
+    AudioContext.prototype.createOscillator = function createOscillator() {
+      const oscillator = original.call(this)
+      const start = oscillator.start.bind(oscillator)
+      oscillator.start = (...args) => {
+        const state = window as Window & { __oscillatorStarts?: number }
+        state.__oscillatorStarts = (state.__oscillatorStarts ?? 0) + 1
+        return start(...args)
+      }
+      return oscillator
+    }
+  })
+  await page.goto('/')
+  await page.getByRole('checkbox').check()
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  await page.getByRole('button', { name: 'Puedo practicar' }).click()
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  await page.getByRole('button', { name: 'Empezar la toma' }).click()
+  await expect(page.getByText(/Canta siguiendo las notas en pantalla/)).toBeVisible({ timeout: 10000 })
+  await expect(page.getByText(/Melodía:/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Oír el modelo' })).toBeDisabled()
+  await expect
+    .poll(async () => page.evaluate(() => (window as Window & { __oscillatorStarts?: number }).__oscillatorStarts ?? 0))
+    .toBe(0)
+})
+
+test('the first play click after a baseline take starts playback', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('checkbox').check()
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  await page.getByRole('button', { name: 'Puedo practicar' }).click()
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  await page.getByRole('button', { name: 'Empezar la toma' }).click()
+  await expect(page.getByRole('button', { name: 'Aceptar esta toma' })).toBeEnabled({ timeout: 20000 })
+  const audio = page.locator('audio')
+  await expect(audio).toBeVisible()
+  const box = await audio.boundingBox()
+  expect(box).toBeTruthy()
+  await page.mouse.click((box?.x ?? 0) + 18, (box?.y ?? 0) + (box?.height ?? 0) / 2)
+  await expect
+    .poll(async () => audio.evaluate((element: HTMLAudioElement) => !element.paused))
+    .toBe(true)
+})
+
 test('deleting local data returns to the notice', async ({ page }) => {
   await finishOnboarding(page)
   await page.getByRole('navigation', { name: 'Ayuda y secciones' }).getByRole('link', { name: 'Ajustes' }).click()

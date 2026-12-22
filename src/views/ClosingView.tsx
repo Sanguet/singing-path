@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
+import { stopMelodyModel } from '../audio/model'
 import { useAppState } from '../app/app-state-context'
+import { RecordingPlayer } from '../components/RecordingPlayer'
 import { StopButton } from '../components/StopButton'
 import { PHASE4_CLOSE } from '../content/copy'
 import { BASELINE_MELODY_ID } from '../content/melodies'
@@ -32,8 +34,6 @@ export function ClosingView() {
   if (session.status === 'stopped_health') return <Navigate to="/parada" replace />
   if (session.status !== 'closing') return <Navigate to="/hoy" replace />
 
-  const audioUrl = recorder.blob ? URL.createObjectURL(recorder.blob) : null
-
   return (
     <section className="page">
       <p className="kicker">Fin de la sesión</p>
@@ -42,7 +42,13 @@ export function ClosingView() {
       <p>{recorder.explanation}</p>
       <div className="button-row">
         {recorder.status !== 'recording' ? (
-          <button type="button" onClick={() => void recorder.start()}>
+          <button
+            type="button"
+            onClick={() => {
+              stopMelodyModel()
+              void recorder.start()
+            }}
+          >
             Grabar la melodía
           </button>
         ) : (
@@ -52,7 +58,7 @@ export function ClosingView() {
         )}
       </div>
       {recorder.error && <p role="alert">{recorder.error}</p>}
-      {audioUrl && <audio controls src={audioUrl} />}
+      {recorder.blob && <RecordingPlayer blob={recorder.blob} />}
       <button
         type="button"
         disabled={!recorder.blob}

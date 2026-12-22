@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { playTargetNote } from '../audio/model'
+import { playTargetNote, stopMelodyModel } from '../audio/model'
+import { noteName } from '../audio/notes'
 import { summarizePitch } from '../audio/pitch'
 import { useAppState } from '../app/app-state-context'
 import { PitchMeter } from '../components/PitchMeter'
@@ -42,12 +43,18 @@ export function FocusView() {
       {profile.phaseId === 'pitch' && (
         <>
           <p>Nota objetivo, dentro del rango en uso.</p>
-          <button type="button" onClick={() => void playTargetNote(targetMidi)}>
+          <p className="melody-line">Nota objetivo: {noteName(targetMidi)}</p>
+          <button
+            type="button"
+            disabled={attempting}
+            onClick={() => void playTargetNote(targetMidi)}
+          >
             Oír la nota objetivo
           </button>
           <button
             type="button"
             onClick={() => {
+              stopMelodyModel()
               setAttempting(true)
               setProgress(0)
               setResult(null)

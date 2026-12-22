@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { stopMelodyModel } from '../audio/model'
 import { useAppState } from '../app/app-state-context'
+import { RecordingPlayer } from '../components/RecordingPlayer'
 import { StopButton } from '../components/StopButton'
 import { KARAFUN_LIMITS } from '../content/copy'
 import { buildExternalPractice } from '../domain/external-practice'
@@ -33,8 +35,6 @@ export function RealSongView() {
   if (!profile?.onboardingCompletedAt) return <Navigate to="/" replace />
   if (!realSongUnlocked) return <Navigate to="/salud" replace />
 
-  const audioUrl = recorder.blob ? URL.createObjectURL(recorder.blob) : null
-
   return (
     <section className="page">
       <p className="kicker">Fuera de la secuencia diaria</p>
@@ -59,7 +59,13 @@ export function RealSongView() {
       <p>{recorder.explanation}</p>
       <div className="button-row">
         {recorder.status !== 'recording' ? (
-          <button type="button" onClick={() => void recorder.start()}>
+          <button
+            type="button"
+            onClick={() => {
+              stopMelodyModel()
+              void recorder.start()
+            }}
+          >
             Grabar en Singing Path
           </button>
         ) : (
@@ -72,7 +78,7 @@ export function RealSongView() {
         </button>
       </div>
       {recorder.error && <p role="alert">{recorder.error}</p>}
-      {audioUrl && <audio controls src={audioUrl} />}
+      {recorder.blob && <RecordingPlayer blob={recorder.blob} />}
       <label>
         Nombre de la canción
         <input value={songName} onChange={(event) => setSongName(event.target.value)} />
@@ -130,12 +136,11 @@ export function RealSongView() {
       <ul>
         {practices.map((practice) => {
           const recording = recordings.find((item) => item.id === practice.recordingId)
-          const url = recording ? URL.createObjectURL(recording.blob) : null
           return (
             <li key={practice.id}>
               {practice.songName} · {practice.externalAppName}
               {practice.scoreText ? ` · puntaje anotado: ${practice.scoreText}` : ' · sin puntaje'}
-              {url && <audio controls src={url} />}
+              {recording && <RecordingPlayer blob={recording.blob} />}
             </li>
           )
         })}

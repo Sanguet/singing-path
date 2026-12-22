@@ -6,10 +6,11 @@ import {
   compareSungNotesToMelody,
   type MelodyComparison,
 } from '../audio/melody-compare'
-import { playMelodyModel } from '../audio/model'
+import { melodyDurationMs, playMelodyModel, stopMelodyModel } from '../audio/model'
 import { requestMicrophone, stopStream } from '../audio/mic'
 import { noteName } from '../audio/notes'
 import { useAppState } from '../app/app-state-context'
+import { RecordingPlayer } from '../components/RecordingPlayer'
 import { BASELINE_MELODY_ID, melodyById } from '../content/melodies'
 import { transposeMelody } from '../domain/transpose'
 import { useRecorder } from '../hooks/useRecorder'
@@ -30,6 +31,7 @@ export function BaselineView() {
   const [heard, setHeard] = useState(false)
   const [phase, setPhase] = useState<TakePhase>('idle')
   const [countWord, setCountWord] = useState<string | null>(null)
+  const [currentMidi, setCurrentMidi] = useState<number | null>(null)
   const [comparison, setComparison] = useState<MelodyComparison | null>(null)
   const [micError, setMicError] = useState<string | null>(null)
   const navigate = useNavigate()
@@ -44,23 +46,35 @@ export function BaselineView() {
   useEffect(() => {
     return () => {
       runIdRef.current += 1
+      stopMelodyModel()
       stopAll()
     }
   }, [stopAll])
 
   if (!profile?.disclaimerAcceptedAt) return <Navigate to="/aviso" replace />
 
-  const audioUrl = recorder.blob ? URL.createObjectURL(recorder.blob) : null
   const isBusy = phase === 'count-in' || phase === 'recording' || phase === 'analyzing'
+
+  async function followMelodyOnScreen(runId: number) {
+    const beatMs = (60 / BASELINE_BPM) * 1000
+    for (const note of melody.notes) {
+      if (runId !== runIdRef.current) return
+      setCurrentMidi(note.midi)
+      await wait(note.beats * beatMs)
+    }
+    if (runId === runIdRef.current) setCurrentMidi(null)
+  }
 
   async function beginTake() {
     const runId = runIdRef.current + 1
     runIdRef.current = runId
+    stopMelodyModel()
     recorder.reset()
     setHeard(false)
     setComparison(null)
     setMicError(null)
     setCountWord(null)
+    setCurrentMidi(null)
     setPhase('count-in')
 
     try {
@@ -95,7 +109,7 @@ export function BaselineView() {
       return
     }
 
-    await playMelodyModel(melody, BASELINE_BPM)
+    await followMelodyOnScreen(runId)
     if (runId !== runIdRef.current) return
 
     const blob = await recorder.stop()
@@ -117,11 +131,13 @@ export function BaselineView() {
 
   function repeatTake() {
     runIdRef.current += 1
+    stopMelodyModel()
     recorder.reset()
     setHeard(false)
     setComparison(null)
     setMicError(null)
     setCountWord(null)
+    setCurrentMidi(null)
     setPhase('idle')
   }
 
@@ -130,8 +146,9 @@ export function BaselineView() {
       <p className="kicker">El antes</p>
       <h1>Línea de base</h1>
       <p>
-        Vas a oír una cuenta: uno, dos, tres, cuatro. Después suena la melodía sola y la grabación
-        empieza con ella. Esa toma queda como “antes”. Puedes repetirla. No es una nota.
+        Vas a ver una cuenta: uno, dos, tres, cuatro. Después empieza la grabación. La melodía queda
+        en pantalla y no suena, para que el micrófono no la grabe. Esa toma queda como “antes”.
+        Puedes repetirla. No es una nota.
       </p>
       <p>{recorder.explanation}</p>
       <p className="melody-line">
@@ -143,14 +160,20 @@ export function BaselineView() {
           {countWord}
         </p>
       )}
-      {phase === 'recording' && <p>La melodía está sonando. Canta con ella.</p>}
+      {phase === 'recording' && (
+        <p className="status-banner" aria-live="polite">
+          Canta siguiendo las notas en pantalla.
+          {currentMidi != null ? ` Nota actual: ${noteName(currentMidi)}.` : ''} El modelo no suena
+          durante la toma.
+        </p>
+      )}
       {phase === 'analyzing' && <p>Revisando la toma…</p>}
       <div className="button-row">
         <button
           type="button"
           className="secondary"
           disabled={isBusy}
-          onClick={() => void playMelodyModel(melody)}
+          onClick={() => void playMelodyModel(melody, BASELINE_BPM)}
         >
           Oír el modelo
         </button>
@@ -162,15 +185,7 @@ export function BaselineView() {
         </button>
       </div>
       {(micError || recorder.error) && <p role="alert">{micError ?? recorder.error}</p>}
-      {audioUrl && (
-        <audio
-          controls
-          src={audioUrl}
-          onPlay={() => setHeard(true)}
-        >
-          Tu navegador no puede reproducir esta grabación.
-        </audio>
-      )}
+      {recorder.blob && <RecordingPlayer blob={recorder.blob} onPlay={() => setHeard(true)} />}
       {comparison && (
         <div className="card">
           <p>
@@ -214,6 +229,7 @@ export function BaselineView() {
         Aceptar esta toma
       </button>
       {heard && <p>Oíste la toma. Puedes aceptarla o repetirla.</p>}
+      <p className="muted">Duración de la toma: unos {Math.round(melodyDurationMs(melody) / 1000)} segundos.</p>
     </section>
   )
 }

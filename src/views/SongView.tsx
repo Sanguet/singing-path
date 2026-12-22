@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { playMelodyModel } from '../audio/model'
+import { playMelodyModel, stopMelodyModel } from '../audio/model'
 import { noteName } from '../audio/notes'
 import { summarizePitch } from '../audio/pitch'
 import { useAppState } from '../app/app-state-context'
@@ -44,13 +44,18 @@ export function SongView() {
           No puedes empezar la melodía si el calentamiento o el foco de esta sesión no están completos.
         </p>
       )}
-      <button type="button" disabled={!allowed} onClick={() => void playMelodyModel(melody)}>
+      <button
+        type="button"
+        disabled={!allowed || singing}
+        onClick={() => void playMelodyModel(melody)}
+      >
         Oír el modelo
       </button>
       <button
         type="button"
         disabled={!allowed}
         onClick={() => {
+          stopMelodyModel()
           void dispatchSession({ type: 'start_song' })
           setSinging(true)
         }}
