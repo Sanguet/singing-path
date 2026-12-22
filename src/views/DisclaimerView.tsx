@@ -9,11 +9,14 @@ export function DisclaimerView() {
   const navigate = useNavigate()
 
   return (
-    <section>
+    <section className="page">
+      <p className="kicker">Antes de practicar</p>
       <h1>{ROLE_NOTICE.title}</h1>
-      <p>{ROLE_NOTICE.companion}</p>
-      <p>{ROLE_NOTICE.limits}</p>
-      <p>{ROLE_NOTICE.pitchLimits}</p>
+      <div className="notice-list">
+        <p>{ROLE_NOTICE.companion}</p>
+        <p>{ROLE_NOTICE.limits}</p>
+        <p>{ROLE_NOTICE.pitchLimits}</p>
+      </div>
       <label className="check-row">
         <input
           type="checkbox"

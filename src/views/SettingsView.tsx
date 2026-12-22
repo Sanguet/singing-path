@@ -9,7 +9,8 @@ export function SettingsView() {
   const navigate = useNavigate()
 
   return (
-    <section>
+    <section className="page">
+      <p className="kicker">Solo en este equipo</p>
       <h1>{SETTINGS_COPY.title}</h1>
       <p>{SETTINGS_COPY.local}</p>
       <p>{SETTINGS_COPY.warning}</p>
@@ -28,7 +29,7 @@ export function SettingsView() {
           >
             Confirmar borrado
           </button>
-          <button type="button" onClick={() => setConfirming(false)}>
+          <button type="button" className="secondary" onClick={() => setConfirming(false)}>
             Cancelar
           </button>
         </div>

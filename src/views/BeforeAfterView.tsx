@@ -20,11 +20,18 @@ export function BeforeAfterView() {
   if (!profile?.onboardingCompletedAt) return <Navigate to="/" replace />
 
   return (
-    <section>
+    <section className="page">
+      <p className="kicker">Escuchar, no calificar</p>
       <h1>Antes y después</h1>
       <p>Escucha la línea de base y, si existe, una toma posterior de la misma melodía.</p>
-      {baselineUrl ? <audio controls src={baselineUrl} /> : <p>Todavía no hay grabación de línea de base.</p>}
-      {afterUrl ? <audio controls src={afterUrl} /> : <p>Todavía no hay una toma posterior.</p>}
+      <div className="card">
+        <h2>Antes</h2>
+        {baselineUrl ? <audio controls src={baselineUrl} /> : <p>Todavía no hay grabación de línea de base.</p>}
+      </div>
+      <div className="card">
+        <h2>Después</h2>
+        {afterUrl ? <audio controls src={afterUrl} /> : <p>Todavía no hay una toma posterior.</p>}
+      </div>
       {(baseline?.pitchSummary || after?.pitchSummary) && (
         <p>Si aparece una cifra de afinación, mide tono, no técnica ni salud.</p>
       )}

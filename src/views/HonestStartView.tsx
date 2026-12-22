@@ -8,7 +8,8 @@ export function HonestStartView() {
   if (!profile?.disclaimerAcceptedAt) return <Navigate to="/aviso" replace />
 
   return (
-    <section>
+    <section className="page">
+      <p className="kicker">Sin veredicto</p>
       <h1>{HONEST_START.title}</h1>
       <p>{HONEST_START.frequent}</p>
       <p>{HONEST_START.noVerdict}</p>

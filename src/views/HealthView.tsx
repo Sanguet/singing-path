@@ -25,7 +25,8 @@ export function HealthView() {
   }
 
   return (
-    <section>
+    <section className="page">
+      <p className="kicker">Primero la voz</p>
       <h1>{HEALTH_COPY.title}</h1>
       <p>{HEALTH_COPY.intro}</p>
       <p>{HEALTH_COPY.hydration}</p>

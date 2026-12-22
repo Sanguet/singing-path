@@ -37,7 +37,7 @@ function StepCard({
           Completado. Días: {step.daysTaken ?? 0}. Es un registro, no una meta.
         </p>
       )}
-      <button type="button" onClick={() => onOpen(step.id)}>
+      <button type="button" className="secondary" onClick={() => onOpen(step.id)}>
         Información de este paso
       </button>
       {!step.completedAt && step.availableAt && (
@@ -68,7 +68,8 @@ export function RoadmapView() {
   const detail = openStep ? roadmapContentById(openStep) : null
 
   return (
-    <section>
+    <section className="page">
+      <p className="kicker">Un paso a la vez</p>
       <h1>Camino de práctica</h1>
       <p>Etapa actual: {STAGE_LABELS[stage]}</p>
       {isRoadmapComplete(roadmap) ? (
@@ -116,6 +117,7 @@ export function RoadmapView() {
             </h2>
             <button
               type="button"
+              className="secondary"
               onClick={() =>
                 setOpenStages((currentOpen) =>
                   currentOpen.includes(stageId)

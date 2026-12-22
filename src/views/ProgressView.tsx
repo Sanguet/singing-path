@@ -13,12 +13,23 @@ export function ProgressView() {
   const stopped = sessions.filter((session) => session.status === 'stopped_health').length
 
   return (
-    <section>
+    <section className="page">
+      <p className="kicker">Registro, no una nota</p>
       <h1>Progreso</h1>
-      <p>Fase actual: {PHASE_LABELS[profile.phaseId]}</p>
-      <p>Sesiones completadas: {completed}</p>
-      <p>Sesiones interrumpidas por salud: {stopped}</p>
-      <p>Modo de feedback: {FEEDBACK_LABELS[profile.feedbackMode]}</p>
+      <div className="stat-grid">
+        <p className="stat">
+          Fase actual: <strong>{PHASE_LABELS[profile.phaseId]}</strong>
+        </p>
+        <p className="stat">
+          Sesiones completadas: <strong>{completed}</strong>
+        </p>
+        <p className="stat">
+          Sesiones interrumpidas por salud: <strong>{stopped}</strong>
+        </p>
+        <p className="stat">
+          Modo de feedback: <strong>{FEEDBACK_LABELS[profile.feedbackMode]}</strong>
+        </p>
+      </div>
       <p>
         Para proponer el avance hacen falta 4 sesiones completadas de la fase, y que la última no se
         haya detenido por salud. Esa cifra es una regla de esta app, no un estudio.

@@ -10,18 +10,27 @@ export function TodayView() {
   if (!profile?.onboardingCompletedAt) return <Navigate to="/" replace />
 
   return (
-    <section>
+    <section className="page">
+      <p className="kicker">Sesión diaria</p>
       <h1>Plan de hoy</h1>
       <p>La sesión sigue este orden. La canción de hoy es una melodía corta propia de Singing Path.</p>
-      <ol>
+      <ol className="today-sequence">
         {TODAY_SEQUENCE.map((step) => (
           <li key={step}>{step}</li>
         ))}
       </ol>
-      <p>Foco de hoy: {PHASE_LABELS[profile.phaseId]}</p>
-      <p>Fase actual: {PHASE_LABELS[profile.phaseId]}</p>
-      <p>Modo de feedback: {FEEDBACK_LABELS[profile.feedbackMode]}</p>
-      {!profile.rangeMeasured && <p>{RANGE_COPY.unmeasured}</p>}
+      <div className="stat-grid">
+        <p className="stat">
+          Foco de hoy: <strong>{PHASE_LABELS[profile.phaseId]}</strong>
+        </p>
+        <p className="stat">
+          Fase actual: <strong>{PHASE_LABELS[profile.phaseId]}</strong>
+        </p>
+        <p className="stat">
+          Modo de feedback: <strong>{FEEDBACK_LABELS[profile.feedbackMode]}</strong>
+        </p>
+      </div>
+      {!profile.rangeMeasured && <p className="status-banner">{RANGE_COPY.unmeasured}</p>}
       <button
         type="button"
         onClick={() => {

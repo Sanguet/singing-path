@@ -3,7 +3,8 @@ import { STOP_COPY } from '../content/copy'
 
 export function StopView() {
   return (
-    <section>
+    <section className="page page-stop">
+      <p className="kicker">La salud va primero</p>
       <h1>{STOP_COPY.title}</h1>
       <p>{STOP_COPY.rest}</p>
       <p>{STOP_COPY.consult}</p>

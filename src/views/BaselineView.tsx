@@ -126,14 +126,15 @@ export function BaselineView() {
   }
 
   return (
-    <section>
+    <section className="page">
+      <p className="kicker">El antes</p>
       <h1>Línea de base</h1>
       <p>
         Vas a oír una cuenta: uno, dos, tres, cuatro. Después suena la melodía sola y la grabación
         empieza con ella. Esa toma queda como “antes”. Puedes repetirla. No es una nota.
       </p>
       <p>{recorder.explanation}</p>
-      <p>
+      <p className="melody-line">
         Melodía: {melody.notes.map((note) => noteName(note.midi)).join(' · ')}. Se usa el rango en
         uso; si aún no mediste el rango, es el conservador.
       </p>
@@ -145,13 +146,18 @@ export function BaselineView() {
       {phase === 'recording' && <p>La melodía está sonando. Canta con ella.</p>}
       {phase === 'analyzing' && <p>Revisando la toma…</p>}
       <div className="button-row">
-        <button type="button" disabled={isBusy} onClick={() => void playMelodyModel(melody)}>
+        <button
+          type="button"
+          className="secondary"
+          disabled={isBusy}
+          onClick={() => void playMelodyModel(melody)}
+        >
           Oír el modelo
         </button>
         <button type="button" disabled={isBusy} onClick={() => void beginTake()}>
           Empezar la toma
         </button>
-        <button type="button" onClick={() => repeatTake()}>
+        <button type="button" className="secondary" onClick={() => repeatTake()}>
           Repetir
         </button>
       </div>

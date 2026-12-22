@@ -59,6 +59,8 @@ describe('views', () => {
     expect(screen.queryByText(/Indicador de tono/)).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Grabar' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Detener' })).not.toBeInTheDocument()
+    expect(screen.getByRole('list', { name: 'Pasos del inicio' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Saltar al contenido' })).toBeInTheDocument()
   })
 })
 

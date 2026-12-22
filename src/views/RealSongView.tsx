@@ -36,7 +36,8 @@ export function RealSongView() {
   const audioUrl = recorder.blob ? URL.createObjectURL(recorder.blob) : null
 
   return (
-    <section>
+    <section className="page">
+      <p className="kicker">Fuera de la secuencia diaria</p>
       <h1>Canción real (opcional)</h1>
       <p>
         Esta práctica queda fuera de la secuencia diaria. No sustituye salud, calentamiento, foco ni
@@ -66,7 +67,7 @@ export function RealSongView() {
             Detener
           </button>
         )}
-        <button type="button" onClick={() => recorder.reset()}>
+        <button type="button" className="secondary" onClick={() => recorder.reset()}>
           Repetir
         </button>
       </div>

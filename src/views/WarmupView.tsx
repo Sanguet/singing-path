@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useAppState } from '../app/app-state-context'
+import { SessionSteps } from '../components/SessionSteps'
 import { StopButton } from '../components/StopButton'
-import { TODAY_SEQUENCE, WARMUP_DURATION, WARMUP_STEPS } from '../content/copy'
+import { WARMUP_DURATION, WARMUP_STEPS } from '../content/copy'
 
 export function WarmupView() {
   const { ready, session, dispatchSession } = useAppState()
@@ -17,8 +18,9 @@ export function WarmupView() {
   const allDone = WARMUP_STEPS.every((step) => done.includes(step.id))
 
   return (
-    <section>
-      <p className="sequence">{TODAY_SEQUENCE.join(' → ')}</p>
+    <section className="page">
+      <SessionSteps current="Calentamiento" />
+      <p className="kicker">Sesión de hoy</p>
       <h1>Calentamiento</h1>
       <p>Corto y suave. Sin volumen alto, sin agudos y sin esfuerzo.</p>
       <p>{WARMUP_DURATION}</p>

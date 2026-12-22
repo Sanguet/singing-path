@@ -35,7 +35,8 @@ export function ClosingView() {
   const audioUrl = recorder.blob ? URL.createObjectURL(recorder.blob) : null
 
   return (
-    <section>
+    <section className="page">
+      <p className="kicker">Fin de la sesión</p>
       <h1>Cierre</h1>
       <p>Puedes grabar la melodía y oírla. La grabación no es una nota de canto.</p>
       <p>{recorder.explanation}</p>

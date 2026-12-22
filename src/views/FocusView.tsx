@@ -4,8 +4,9 @@ import { playTargetNote } from '../audio/model'
 import { summarizePitch } from '../audio/pitch'
 import { useAppState } from '../app/app-state-context'
 import { PitchMeter } from '../components/PitchMeter'
+import { SessionSteps } from '../components/SessionSteps'
 import { StopButton } from '../components/StopButton'
-import { FOCUS_COPY, TODAY_SEQUENCE } from '../content/copy'
+import { FOCUS_COPY } from '../content/copy'
 import { showLivePitch } from '../domain/feedback'
 import { usePitchMonitor } from '../hooks/usePitchMonitor'
 
@@ -33,8 +34,9 @@ export function FocusView() {
   const copy = FOCUS_COPY[profile.phaseId]
 
   return (
-    <section>
-      <p className="sequence">{TODAY_SEQUENCE.join(' → ')}</p>
+    <section className="page">
+      <SessionSteps current="Un foco" />
+      <p className="kicker">Sesión de hoy</p>
       <h1>Un foco: {copy.title}</h1>
       <p>{copy.text}</p>
       {profile.phaseId === 'pitch' && (

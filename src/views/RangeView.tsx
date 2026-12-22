@@ -39,7 +39,8 @@ export function RangeView() {
   }
 
   return (
-    <section>
+    <section className="page">
+      <p className="kicker">Sin forzar</p>
       <h1>{RANGE_COPY.title}</h1>
       <p>{RANGE_COPY.ask}</p>
       <p>{RANGE_COPY.warn}</p>
@@ -112,6 +113,7 @@ export function RangeView() {
         </button>
         <button
           type="button"
+          className="secondary"
           onClick={() => {
             void skipRangeMeasure().then(() => navigate('/hoy'))
           }}

@@ -5,8 +5,8 @@ import { noteName } from '../audio/notes'
 import { summarizePitch } from '../audio/pitch'
 import { useAppState } from '../app/app-state-context'
 import { PitchMeter } from '../components/PitchMeter'
+import { SessionSteps } from '../components/SessionSteps'
 import { StopButton } from '../components/StopButton'
-import { TODAY_SEQUENCE } from '../content/copy'
 import { melodyById } from '../content/melodies'
 import { canStartSong } from '../domain/session'
 import { transposeMelody } from '../domain/transpose'
@@ -33,11 +33,12 @@ export function SongView() {
   const allowed = canStartSong({ ...session, status: 'focus' }) && session.warmupCompleted && session.focusCompleted
 
   return (
-    <section>
-      <p className="sequence">{TODAY_SEQUENCE.join(' → ')}</p>
+    <section className="page">
+      <SessionSteps current="Canción cómoda" />
+      <p className="kicker">Sesión de hoy</p>
       <h1>Canción cómoda</h1>
       <p>Melodía corta propia de Singing Path, dentro del rango en uso. No es una canción comercial.</p>
-      <p>{melody.notes.map((note) => noteName(note.midi)).join(' · ')}</p>
+      <p className="melody-line">{melody.notes.map((note) => noteName(note.midi)).join(' · ')}</p>
       {!allowed && (
         <p role="alert">
           No puedes empezar la melodía si el calentamiento o el foco de esta sesión no están completos.
