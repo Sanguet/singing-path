@@ -139,11 +139,25 @@ test('the first play click after a baseline take starts playback', async ({ page
   await expect(page.getByRole('button', { name: 'Aceptar esta toma' })).toBeEnabled({ timeout: 20000 })
   const audio = page.locator('audio')
   await expect(audio).toBeVisible()
+  await expect
+    .poll(async () =>
+      audio.evaluate(async (element: HTMLAudioElement) => {
+        try {
+          const response = await fetch(element.currentSrc || element.src)
+          return response.ok
+        } catch {
+          return false
+        }
+      }),
+    )
+    .toBe(true)
   const box = await audio.boundingBox()
   expect(box).toBeTruthy()
   await page.mouse.click((box?.x ?? 0) + 18, (box?.y ?? 0) + (box?.height ?? 0) / 2)
   await expect
-    .poll(async () => audio.evaluate((element: HTMLAudioElement) => !element.paused))
+    .poll(async () =>
+      audio.evaluate((element: HTMLAudioElement) => !element.paused && element.currentTime > 0),
+    )
     .toBe(true)
 })
 

@@ -1,35 +1,34 @@
-import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { useState } from 'react'
+import { render, waitFor } from '@testing-library/react'
+import { StrictMode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { useObjectUrl } from '../../src/hooks/useObjectUrl'
+import { RecordingPlayer } from '../../src/components/RecordingPlayer'
 
-function Probe({ blob }: { blob: Blob }) {
-  const url = useObjectUrl(blob)
-  const [clicks, setClicks] = useState(0)
-  return (
-    <div>
-      <p>{url}</p>
-      <button type="button" onClick={() => setClicks((value) => value + 1)}>
-        Re-render {clicks}
-      </button>
-    </div>
-  )
-}
+describe('recording playback URL', () => {
+  it('does not revoke the object URL that the audio player is using', async () => {
+    let created = 0
+    const live = new Set<string>()
+    const create = vi.spyOn(URL, 'createObjectURL').mockImplementation(() => {
+      created += 1
+      const url = `blob:take-${created}`
+      live.add(url)
+      return url
+    })
+    const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation((url) => {
+      live.delete(String(url))
+    })
 
-describe('useObjectUrl', () => {
-  it('keeps the same object URL across re-renders so the first play click can work', async () => {
-    const user = userEvent.setup()
-    const create = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:take-1')
-    const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined)
     const blob = new Blob(['take'], { type: 'audio/webm' })
-    render(<Probe blob={blob} />)
+    render(
+      <StrictMode>
+        <RecordingPlayer blob={blob} />
+      </StrictMode>,
+    )
 
-    expect(screen.getByText('blob:take-1')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Re-render 0' }))
-    expect(screen.getByRole('button', { name: 'Re-render 1' })).toBeInTheDocument()
-    expect(screen.getByText('blob:take-1')).toBeInTheDocument()
-    expect(create).toHaveBeenCalledTimes(1)
+    await waitFor(() => {
+      const audio = document.querySelector('audio')
+      expect(audio?.getAttribute('src')).toBeTruthy()
+      expect(live.has(audio?.getAttribute('src') ?? '')).toBe(true)
+    })
 
     create.mockRestore()
     revoke.mockRestore()
