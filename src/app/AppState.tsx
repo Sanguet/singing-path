@@ -33,12 +33,15 @@ import type {
 } from '../domain/types'
 import {
   clearAllData,
+  clearActiveSession,
+  loadActiveSession,
   loadExternalPractices,
   loadPitchAttempts,
   loadProfile,
   loadRecordings,
   loadRoadmap,
   loadSessions,
+  saveActiveSession,
   saveExternalPractice,
   savePitchAttempt,
   saveProfile,
@@ -48,15 +51,22 @@ import {
 } from '../storage/db'
 
 async function readAll() {
-  const [profile, sessions, recordings, attempts, practices, roadmap] = await Promise.all([
-    loadProfile(),
-    loadSessions(),
-    loadRecordings(),
-    loadPitchAttempts(),
-    loadExternalPractices(),
-    loadRoadmap(),
-  ])
-  return { profile, sessions, recordings, attempts, practices, roadmap }
+  const [profile, sessions, recordings, attempts, practices, roadmap, activeSession] =
+    await Promise.all([
+      loadProfile(),
+      loadSessions(),
+      loadRecordings(),
+      loadPitchAttempts(),
+      loadExternalPractices(),
+      loadRoadmap(),
+      loadActiveSession(),
+    ])
+  return { profile, sessions, recordings, attempts, practices, roadmap, activeSession }
+}
+
+function shouldKeepActiveSession(session: SessionState | null): boolean {
+  if (!session) return false
+  return session.recordStatus !== 'completed' && session.recordStatus !== 'abandoned'
 }
 
 export function AppStateProvider({ children }: { children: ReactNode }) {
@@ -80,6 +90,12 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setAttempts(data.attempts)
     setPractices(data.practices)
     setRoadmap(data.roadmap)
+    if (data.activeSession && shouldKeepActiveSession(data.activeSession.session)) {
+      setSession(data.activeSession.session)
+      setHealthContext(data.activeSession.healthContext)
+      setLastHealthFlags(data.activeSession.lastHealthFlags)
+      setRealSongUnlocked(data.activeSession.realSongUnlocked)
+    }
   }, [])
 
   useEffect(() => {
@@ -93,6 +109,12 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         setAttempts(data.attempts)
         setPractices(data.practices)
         setRoadmap(data.roadmap)
+        if (data.activeSession && shouldKeepActiveSession(data.activeSession.session)) {
+          setSession(data.activeSession.session)
+          setHealthContext(data.activeSession.healthContext)
+          setLastHealthFlags(data.activeSession.lastHealthFlags)
+          setRealSongUnlocked(data.activeSession.realSongUnlocked)
+        }
       })
       .finally(() => {
         if (!cancelled) setReady(true)
@@ -101,6 +123,22 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       cancelled = true
     }
   }, [])
+
+  useEffect(() => {
+    if (!ready) return
+    if (!shouldKeepActiveSession(session)) {
+      void clearActiveSession()
+      return
+    }
+    if (!session) return
+    void saveActiveSession({
+      id: 'local',
+      session,
+      healthContext,
+      lastHealthFlags,
+      realSongUnlocked,
+    })
+  }, [healthContext, lastHealthFlags, ready, realSongUnlocked, session])
 
   const persistProfile = useCallback(async (next: Profile) => {
     await saveProfile(next)
@@ -379,6 +417,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setSession(null)
     setHealthContext(null)
     setRealSongUnlocked(false)
+    await clearActiveSession()
   }, [])
 
   const value = useMemo<AppStateValue>(

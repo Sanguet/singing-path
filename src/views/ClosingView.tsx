@@ -8,6 +8,7 @@ import { useRecorder } from '../hooks/useRecorder'
 
 export function ClosingView() {
   const {
+    ready,
     profile,
     session,
     persistRecording,
@@ -25,7 +26,7 @@ export function ClosingView() {
   const [proposal, setProposal] = useState<'feedback' | 'phase' | null>(null)
   const [closedText, setClosedText] = useState<string | null>(null)
 
-  if (!profile) return <p>Cargando…</p>
+  if (!ready || !profile) return <p>Cargando…</p>
   if (!profile.onboardingCompletedAt) return <Navigate to="/" replace />
   if (!session) return <Navigate to="/hoy" replace />
   if (session.status === 'stopped_health') return <Navigate to="/parada" replace />

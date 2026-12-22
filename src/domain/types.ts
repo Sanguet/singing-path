@@ -177,3 +177,11 @@ export interface SessionState {
   songCompleted: boolean
   recordStatus: SessionStatus | null
 }
+
+export interface ActiveSessionRecord {
+  id: 'local'
+  session: SessionState
+  healthContext: 'onboarding' | 'session' | 'real_song' | null
+  lastHealthFlags: string[]
+  realSongUnlocked: boolean
+}

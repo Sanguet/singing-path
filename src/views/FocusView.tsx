@@ -10,7 +10,7 @@ import { showLivePitch } from '../domain/feedback'
 import { usePitchMonitor } from '../hooks/usePitchMonitor'
 
 export function FocusView() {
-  const { profile, session, dispatchSession, persistAttempt } = useAppState()
+  const { ready, profile, session, dispatchSession, persistAttempt } = useAppState()
   const navigate = useNavigate()
   const [attempting, setAttempting] = useState(false)
   const [progress, setProgress] = useState(0)
@@ -24,7 +24,7 @@ export function FocusView() {
   )
   const monitor = usePitchMonitor(attempting && profile?.phaseId === 'pitch')
 
-  if (!profile) return <p>Cargando…</p>
+  if (!ready || !profile) return <p>Cargando…</p>
   if (!profile.onboardingCompletedAt) return <Navigate to="/" replace />
   if (!session) return <Navigate to="/hoy" replace />
   if (session.status === 'stopped_health') return <Navigate to="/parada" replace />

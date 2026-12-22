@@ -5,10 +5,11 @@ import { StopButton } from '../components/StopButton'
 import { TODAY_SEQUENCE, WARMUP_DURATION, WARMUP_STEPS } from '../content/copy'
 
 export function WarmupView() {
-  const { session, dispatchSession } = useAppState()
+  const { ready, session, dispatchSession } = useAppState()
   const [done, setDone] = useState<string[]>([])
   const navigate = useNavigate()
 
+  if (!ready) return <p>Cargando…</p>
   if (!session) return <Navigate to="/hoy" replace />
   if (session.status === 'stopped_health') return <Navigate to="/parada" replace />
   if (session.status !== 'warmup') return <Navigate to="/hoy" replace />

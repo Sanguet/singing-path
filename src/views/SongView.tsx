@@ -14,7 +14,7 @@ import { showLivePitch } from '../domain/feedback'
 import { usePitchMonitor } from '../hooks/usePitchMonitor'
 
 export function SongView() {
-  const { profile, session, dispatchSession, persistAttempt } = useAppState()
+  const { ready, profile, session, dispatchSession, persistAttempt } = useAppState()
   const navigate = useNavigate()
   const [singing, setSinging] = useState(false)
   const melody = useMemo(() => {
@@ -25,7 +25,7 @@ export function SongView() {
   const live = Boolean(singing && profile && showLivePitch(profile.feedbackMode, 0.2))
   const monitor = usePitchMonitor(singing)
 
-  if (!profile) return <p>Cargando…</p>
+  if (!ready || !profile) return <p>Cargando…</p>
   if (!profile.onboardingCompletedAt) return <Navigate to="/" replace />
   if (!session) return <Navigate to="/hoy" replace />
   if (session.status === 'stopped_health') return <Navigate to="/parada" replace />

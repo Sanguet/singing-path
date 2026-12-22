@@ -4,13 +4,16 @@ import { createRoadmap } from '../../src/domain/roadmap'
 import { buildExternalPractice } from '../../src/domain/external-practice'
 import {
   clearAllData,
+  loadActiveSession,
   loadExternalPractices,
   loadProfile,
   loadRoadmap,
+  saveActiveSession,
   saveExternalPractice,
   saveProfile,
   saveRoadmap,
 } from '../../src/storage/db'
+import { createSession, reduceSession } from '../../src/domain/session'
 
 describe('local persistence', () => {
   beforeEach(async () => {
@@ -46,5 +49,24 @@ describe('local persistence', () => {
     expect(await loadProfile()).toBeNull()
     expect(await loadRoadmap()).toBeNull()
     expect(await loadExternalPractices()).toEqual([])
+  })
+
+  it('saves and restores an in-progress session', async () => {
+    const started = reduceSession(createSession('breath_stable', 'continuous'), {
+      type: 'begin_health',
+    })
+    const warmup = reduceSession(started, { type: 'submit_health', flags: [] })
+    await saveActiveSession({
+      id: 'local',
+      session: warmup,
+      healthContext: 'session',
+      lastHealthFlags: [],
+      realSongUnlocked: false,
+    })
+    const loaded = await loadActiveSession()
+    expect(loaded?.session.status).toBe('warmup')
+    expect(loaded?.session.warmupCompleted).toBe(false)
+    await clearAllData()
+    expect(await loadActiveSession()).toBeNull()
   })
 })

@@ -1,5 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 import type {
+  ActiveSessionRecord,
   ExternalPracticeRecord,
   PitchAttemptRecord,
   Profile,
@@ -15,10 +16,13 @@ interface SingingPathDb extends DBSchema {
   pitchAttempts: { key: string; value: PitchAttemptRecord }
   externalPractices: { key: string; value: ExternalPracticeRecord }
   roadmap: { key: string; value: RoadmapRecord }
+  activeSession: { key: string; value: ActiveSessionRecord }
 }
 
+export type { ActiveSessionRecord }
+
 const DB_NAME = 'singing-path'
-const DB_VERSION = 1
+const DB_VERSION = 2
 
 let dbPromise: Promise<IDBPDatabase<SingingPathDb>> | null = null
 
@@ -26,12 +30,27 @@ function getDb(): Promise<IDBPDatabase<SingingPathDb>> {
   if (!dbPromise) {
     dbPromise = openDB<SingingPathDb>(DB_NAME, DB_VERSION, {
       upgrade(db) {
-        db.createObjectStore('profile', { keyPath: 'id' })
-        db.createObjectStore('sessions', { keyPath: 'id' })
-        db.createObjectStore('recordings', { keyPath: 'id' })
-        db.createObjectStore('pitchAttempts', { keyPath: 'id' })
-        db.createObjectStore('externalPractices', { keyPath: 'id' })
-        db.createObjectStore('roadmap', { keyPath: 'id' })
+        if (!db.objectStoreNames.contains('profile')) {
+          db.createObjectStore('profile', { keyPath: 'id' })
+        }
+        if (!db.objectStoreNames.contains('sessions')) {
+          db.createObjectStore('sessions', { keyPath: 'id' })
+        }
+        if (!db.objectStoreNames.contains('recordings')) {
+          db.createObjectStore('recordings', { keyPath: 'id' })
+        }
+        if (!db.objectStoreNames.contains('pitchAttempts')) {
+          db.createObjectStore('pitchAttempts', { keyPath: 'id' })
+        }
+        if (!db.objectStoreNames.contains('externalPractices')) {
+          db.createObjectStore('externalPractices', { keyPath: 'id' })
+        }
+        if (!db.objectStoreNames.contains('roadmap')) {
+          db.createObjectStore('roadmap', { keyPath: 'id' })
+        }
+        if (!db.objectStoreNames.contains('activeSession')) {
+          db.createObjectStore('activeSession', { keyPath: 'id' })
+        }
       },
     })
   }
@@ -103,6 +122,21 @@ export async function loadRoadmap(): Promise<RoadmapRecord | null> {
   return (await db.get('roadmap', 'local')) ?? null
 }
 
+export async function saveActiveSession(record: ActiveSessionRecord): Promise<void> {
+  const db = await getDb()
+  await db.put('activeSession', record)
+}
+
+export async function loadActiveSession(): Promise<ActiveSessionRecord | null> {
+  const db = await getDb()
+  return (await db.get('activeSession', 'local')) ?? null
+}
+
+export async function clearActiveSession(): Promise<void> {
+  const db = await getDb()
+  await db.delete('activeSession', 'local')
+}
+
 export async function clearAllData(): Promise<void> {
   const db = await getDb()
   await Promise.all([
@@ -112,5 +146,6 @@ export async function clearAllData(): Promise<void> {
     db.clear('pitchAttempts'),
     db.clear('externalPractices'),
     db.clear('roadmap'),
+    db.clear('activeSession'),
   ])
 }
