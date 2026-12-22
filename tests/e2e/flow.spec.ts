@@ -71,6 +71,32 @@ test('real song practice can be saved without a score', async ({ page }) => {
   await expect(page.getByText(/puntaje anotado: 0/)).toHaveCount(0)
 })
 
+test('reloading mid-session keeps the warmup instead of today plan', async ({ page }) => {
+  await finishOnboarding(page)
+  await page.getByRole('button', { name: 'Empezar la sesión' }).click()
+  await page.getByRole('button', { name: 'Puedo practicar' }).click()
+  await expect(page.getByRole('heading', { name: 'Calentamiento' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Calentamiento' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Plan de hoy' })).toHaveCount(0)
+})
+
+test('range view offers live pitch capture and the bounded note list', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('checkbox').check()
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  await page.getByRole('button', { name: 'Puedo practicar' }).click()
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  await page.getByRole('button', { name: 'Grabar' }).click()
+  await page.waitForTimeout(600)
+  await page.getByRole('button', { name: 'Detener' }).click()
+  await page.getByRole('button', { name: 'Aceptar esta toma' }).click()
+  await expect(page.getByRole('heading', { name: 'Rango cómodo' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Cantar la nota grave' })).toBeVisible()
+  await expect(page.getByLabel('Nota más grave')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'No pude medir el rango' })).toBeVisible()
+})
+
 test('deleting local data returns to the notice', async ({ page }) => {
   await finishOnboarding(page)
   await page.getByRole('navigation', { name: 'Ayuda y secciones' }).getByRole('link', { name: 'Ajustes' }).click()
