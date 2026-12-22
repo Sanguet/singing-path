@@ -29,11 +29,13 @@ export function useRecorder() {
       setMimeType(active.mimeType)
       setBlob(null)
       setStatus('recording')
+      return true
     } catch {
       setStatus('error')
       setError(
         `No se pudo usar el micrófono. ${MIC_EXPLANATION} Si el permiso fue denegado, la toma no se guarda.`,
       )
+      return false
     }
   }, [])
 

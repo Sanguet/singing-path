@@ -75,7 +75,7 @@ export const ROADMAP_CONTENT: RoadmapStepContent[] = [
     shortLabel: 'Grabar el antes',
     purpose: 'Para dejar un punto de partida y comparar más adelante.',
     action:
-      'Graba una melodía sencilla, en un rango posible. Puedes repetir la toma. Aunque suene mal, esa grabación es el “antes”.',
+      'Espera la cuenta uno, dos, tres, cuatro. Luego suena una melodía sencilla y la grabación empieza con ella. Puedes repetir la toma. Aunque suene mal, esa grabación es el “antes”.',
     notMeaning: 'La grabación no es una nota. No pide agudos, belt ni gritar.',
     completion:
       'Completar este paso no significa que ya sepas cantar. Significa que dejaste una grabación de línea de base.',

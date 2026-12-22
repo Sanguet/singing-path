@@ -4,7 +4,7 @@ Compañera local de práctica para cantar. Interfaz en español. Sin servidor, s
 
 ## Requisitos
 
-- Node.js 20.19+ o 22.12+ (en esta máquina, Node 24)
+- Node.js 20.19+ o 22.12+. Node 20.18 no alcanza: Vite 8, el plugin de React y Vitest 5 lo rechazan. En esta máquina de desarrollo se usa Node 24.
 - Navegador de escritorio con micrófono (Chrome o Chromium, o Firefox)
 
 ## Cómo correrla
